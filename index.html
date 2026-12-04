@@ -1,0 +1,1817 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>糕点烘焙展示柜 · 线上选品画册</title>
+  <style>
+    :root {
+      --bg: #FAF7F2;
+      --surface: #FFFFFF;
+      --surface-warm: #F4EFE6;
+      --ink: #1F1B18;
+      --ink-muted: #6E655D;
+      --ink-light: #9A9086;
+      --accent: #B86B2B;
+      --accent-dark: #94521D;
+      --accent-soft: #FBF1E6;
+      --border: #E8E0D5;
+      --success: #2E7D4F;
+      --shadow-sm: 0 2px 8px rgba(31, 27, 24, 0.05);
+      --shadow-md: 0 8px 24px rgba(31, 27, 24, 0.08);
+      --shadow-lg: 0 20px 50px rgba(31, 27, 24, 0.16);
+      --radius: 14px;
+      --radius-sm: 8px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      padding-bottom: 96px;
+    }
+
+    /* Header */
+    .hero {
+      background: linear-gradient(135deg, #241E1A 0%, #3A2D23 60%, #4E3A2A 100%);
+      color: #FFFDF9;
+      padding: 28px 20px 26px;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 85% 20%, rgba(197, 139, 75, 0.22), transparent 55%);
+      pointer-events: none;
+    }
+    .hero-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 1;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      color: #F2C99B;
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(242, 201, 155, 0.28);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    .hero h1 {
+      font-size: clamp(22px, 3.6vw, 32px);
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      margin-bottom: 6px;
+    }
+    .hero p {
+      font-size: 14px;
+      color: rgba(255, 253, 249, 0.78);
+      max-width: 640px;
+    }
+    .hero-stats {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .stat-pill {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 10px;
+      padding: 8px 14px;
+      text-align: center;
+      min-width: 78px;
+    }
+    .stat-pill strong {
+      display: block;
+      font-size: 18px;
+      color: #F5CFA2;
+      line-height: 1.2;
+    }
+    .stat-pill span {
+      font-size: 11px;
+      color: rgba(255, 253, 249, 0.72);
+    }
+
+    /* Sticky Toolbar */
+    .toolbar-wrap {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(250, 247, 242, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .toolbar {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .toolbar-top {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .search-box {
+      flex: 1;
+      min-width: 200px;
+      position: relative;
+    }
+    .search-box input {
+      width: 100%;
+      height: 38px;
+      padding: 0 34px 0 36px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 14px;
+      color: var(--ink);
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .search-box input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(184, 107, 43, 0.12);
+    }
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--ink-light);
+      pointer-events: none;
+      width: 16px;
+      height: 16px;
+    }
+    .clear-search {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      border: none;
+      background: transparent;
+      color: var(--ink-light);
+      cursor: pointer;
+      font-size: 16px;
+      display: none;
+      padding: 2px 6px;
+    }
+    .clear-search.visible { display: block; }
+
+    .toggle-selected-btn {
+      height: 38px;
+      padding: 0 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+    .toggle-selected-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent-dark);
+    }
+    .open-cart-btn {
+      height: 38px;
+      padding: 0 16px;
+      border-radius: 999px;
+      border: none;
+      background: var(--ink);
+      color: #FFF;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: background 0.2s, transform 0.15s;
+      white-space: nowrap;
+    }
+    .open-cart-btn:hover { background: #332B25; }
+    .cart-badge {
+      background: var(--accent);
+      color: #FFF;
+      font-size: 11px;
+      font-weight: 700;
+      min-width: 20px;
+      height: 20px;
+      padding: 0 6px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Category tabs */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding-bottom: 2px;
+    }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab-btn {
+      flex: 0 0 auto;
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink-muted);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.18s;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .tab-btn:hover {
+      border-color: #CFC3B3;
+      color: var(--ink);
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #FFF;
+    }
+    .tab-btn .cnt {
+      font-size: 11px;
+      opacity: 0.78;
+    }
+
+    /* Shared banner when opened with ?selected or #selected */
+    .shared-banner {
+      max-width: 1280px;
+      margin: 14px auto 0;
+      padding: 0 16px;
+      display: none;
+    }
+    .shared-banner.visible { display: block; }
+    .shared-banner-box {
+      background: var(--accent-soft);
+      border: 1px solid #E7C8A6;
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      color: var(--accent-dark);
+    }
+    .shared-banner-box button {
+      border: 1px solid var(--accent);
+      background: #FFF;
+      color: var(--accent-dark);
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    /* Main Grid */
+    .main {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 18px 16px 24px;
+    }
+    .result-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
+    @media (max-width: 1100px) { .grid { grid-template-columns: repeat(3, 1fr); } }
+    @media (max-width: 720px) {
+      .grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+      .hero { padding: 20px 16px 18px; }
+      .main { padding: 14px 12px 24px; }
+    }
+
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      border: 1.5px solid var(--border);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+      position: relative;
+    }
+    .card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+    .card.selected {
+      border-color: var(--accent);
+      box-shadow: 0 6px 20px rgba(184, 107, 43, 0.16);
+    }
+    .card-media {
+      position: relative;
+      aspect-ratio: 4 / 3;
+      background: #ECE6DC;
+      overflow: hidden;
+      cursor: pointer;
+    }
+    .card-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.35s ease;
+    }
+    .card:hover .card-media img { transform: scale(1.04); }
+
+    .code-badge {
+      position: absolute;
+      left: 8px;
+      top: 8px;
+      background: rgba(25, 21, 18, 0.78);
+      backdrop-filter: blur(4px);
+      color: #FFF;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+    .select-fab {
+      position: absolute;
+      right: 8px;
+      top: 8px;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255, 255, 255, 0.85);
+      background: rgba(25, 21, 18, 0.45);
+      backdrop-filter: blur(4px);
+      color: #FFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.18s;
+      z-index: 2;
+    }
+    .select-fab:hover { transform: scale(1.08); }
+    .card.selected .select-fab {
+      background: var(--accent);
+      border-color: #FFF;
+    }
+    .scene-pill {
+      position: absolute;
+      left: 8px;
+      bottom: 8px;
+      background: rgba(255, 255, 255, 0.9);
+      color: var(--ink);
+      font-size: 10px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+
+    .card-body {
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      gap: 6px;
+    }
+    .card-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.35;
+      cursor: pointer;
+    }
+    .card-desc {
+      font-size: 12px;
+      color: var(--ink-muted);
+      line-height: 1.45;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .card-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: auto;
+      padding-top: 4px;
+    }
+    .tag {
+      font-size: 11px;
+      color: var(--ink-muted);
+      background: var(--surface-warm);
+      padding: 2px 7px;
+      border-radius: 5px;
+    }
+    .card-actions {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid #F0EAE1;
+    }
+    .btn-card {
+      flex: 1;
+      height: 32px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+    }
+    .btn-card:hover { background: var(--surface-warm); }
+    .btn-card.primary {
+      border-color: var(--accent);
+      color: var(--accent-dark);
+      background: var(--accent-soft);
+    }
+    .card.selected .btn-card.primary {
+      background: var(--accent);
+      color: #FFF;
+    }
+
+    @media (max-width: 720px) {
+      .card-body { padding: 9px; gap: 4px; }
+      .card-title { font-size: 13px; }
+      .card-desc { font-size: 11px; }
+      .tag { font-size: 10px; padding: 1px 5px; }
+      .btn-card { height: 30px; font-size: 11px; }
+    }
+
+    /* Empty state */
+    .empty-state {
+      text-align: center;
+      padding: 56px 20px;
+      color: var(--ink-muted);
+      display: none;
+    }
+    .empty-state.visible { display: block; }
+    .empty-state button {
+      margin-top: 12px;
+      padding: 8px 18px;
+      border-radius: 999px;
+      border: 1px solid var(--accent);
+      background: var(--surface);
+      color: var(--accent-dark);
+      cursor: pointer;
+      font-size: 13px;
+    }
+
+    /* Floating Bottom Bar */
+    .floating-bar {
+      position: fixed;
+      left: 50%;
+      bottom: 16px;
+      transform: translateX(-50%) translateY(120px);
+      background: #1F1B18;
+      color: #FFF;
+      border-radius: 999px;
+      padding: 8px 10px 8px 18px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: var(--shadow-lg);
+      z-index: 45;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      max-width: calc(100vw - 24px);
+    }
+    .floating-bar.visible { transform: translateX(-50%) translateY(0); }
+    .floating-bar-info {
+      font-size: 13px;
+      white-space: nowrap;
+    }
+    .floating-bar-info strong { color: #F5CFA2; }
+    .floating-bar-btn {
+      background: var(--accent);
+      color: #FFF;
+      border: none;
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .floating-bar-btn:hover { background: var(--accent-dark); }
+
+    /* Lightbox Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(18, 15, 13, 0.78);
+      backdrop-filter: blur(6px);
+      z-index: 60;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .lightbox {
+      background: var(--surface);
+      border-radius: 18px;
+      max-width: 1020px;
+      width: 100%;
+      max-height: 92vh;
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      box-shadow: var(--shadow-lg);
+      position: relative;
+    }
+    @media (max-width: 820px) {
+      .lightbox {
+        grid-template-columns: 1fr;
+        max-height: 92vh;
+        overflow-y: auto;
+      }
+    }
+    .lb-media {
+      background: #141210;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 320px;
+      max-height: 82vh;
+    }
+    .lb-media img {
+      max-width: 100%;
+      max-height: 82vh;
+      object-fit: contain;
+      display: block;
+    }
+    .lb-nav {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(255, 255, 255, 0.18);
+      color: #FFF;
+      font-size: 20px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.18s;
+    }
+    .lb-nav:hover { background: rgba(255, 255, 255, 0.34); }
+    .lb-prev { left: 12px; }
+    .lb-next { right: 12px; }
+    .lb-close {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(25, 21, 18, 0.72);
+      color: #FFF;
+      font-size: 20px;
+      cursor: pointer;
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .lb-info {
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      overflow-y: auto;
+    }
+    .lb-code-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .lb-code {
+      background: var(--ink);
+      color: #FFF;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 6px;
+    }
+    .lb-cat {
+      font-size: 12px;
+      color: var(--accent-dark);
+      background: var(--accent-soft);
+      padding: 3px 9px;
+      border-radius: 6px;
+      font-weight: 600;
+    }
+    .lb-title {
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+    .lb-desc {
+      font-size: 14px;
+      color: var(--ink-muted);
+      line-height: 1.6;
+    }
+    .lb-specs {
+      background: var(--bg);
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 13px;
+      display: grid;
+      gap: 6px;
+    }
+    .lb-specs div { display: flex; justify-content: space-between; gap: 10px; }
+    .lb-specs span:first-child { color: var(--ink-muted); }
+    .lb-specs span:last-child { font-weight: 600; text-align: right; }
+
+    .lb-note-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      margin-bottom: 4px;
+      display: block;
+    }
+    .lb-note-input {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 13px;
+      font-family: inherit;
+      resize: vertical;
+      min-height: 64px;
+      outline: none;
+    }
+    .lb-note-input:focus { border-color: var(--accent); }
+    .lb-cta {
+      margin-top: auto;
+      padding-top: 8px;
+      display: flex;
+      gap: 10px;
+    }
+    .btn-lg {
+      flex: 1;
+      height: 44px;
+      border-radius: 10px;
+      border: none;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+    .btn-lg.accent {
+      background: var(--accent);
+      color: #FFF;
+    }
+    .btn-lg.accent:hover { background: var(--accent-dark); }
+    .btn-lg.selected-state {
+      background: var(--success);
+      color: #FFF;
+    }
+
+    /* Drawer for Selection Cart */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(18, 15, 13, 0.55);
+      z-index: 70;
+      display: none;
+      justify-content: flex-end;
+    }
+    .drawer-backdrop.open { display: flex; }
+    .drawer {
+      width: min(440px, 100vw);
+      height: 100%;
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-lg);
+      animation: slideIn 0.22s ease;
+    }
+    @keyframes slideIn {
+      from { transform: translateX(100%); }
+      to { transform: translateX(0); }
+    }
+    .drawer-header {
+      padding: 18px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .drawer-header h2 { font-size: 17px; font-weight: 700; }
+    .drawer-close {
+      border: none;
+      background: var(--surface-warm);
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      font-size: 18px;
+      cursor: pointer;
+      color: var(--ink);
+    }
+    .drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .customer-box {
+      background: var(--bg);
+      border-radius: 10px;
+      padding: 12px;
+      display: grid;
+      gap: 8px;
+    }
+    .customer-box input {
+      width: 100%;
+      height: 36px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0 10px;
+      font-size: 13px;
+      background: #FFF;
+      outline: none;
+    }
+    .customer-box input:focus { border-color: var(--accent); }
+    .cart-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .cart-item {
+      display: flex;
+      gap: 10px;
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #FFF;
+    }
+    .cart-item img {
+      width: 72px;
+      height: 56px;
+      object-fit: cover;
+      border-radius: 7px;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .cart-item-body { flex: 1; min-width: 0; }
+    .cart-item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 6px;
+    }
+    .cart-item-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .cart-remove {
+      border: none;
+      background: transparent;
+      color: var(--ink-light);
+      cursor: pointer;
+      font-size: 12px;
+      padding: 2px 4px;
+    }
+    .cart-remove:hover { color: #C0392B; }
+    .cart-item-note {
+      width: 100%;
+      margin-top: 6px;
+      height: 30px;
+      border: 1px solid #EFE9E0;
+      border-radius: 6px;
+      padding: 0 8px;
+      font-size: 12px;
+      background: var(--bg);
+      outline: none;
+    }
+    .cart-item-note:focus { border-color: var(--accent); background: #FFF; }
+    .drawer-footer {
+      padding: 14px 20px 18px;
+      border-top: 1px solid var(--border);
+      background: var(--bg);
+      display: grid;
+      gap: 8px;
+    }
+    .btn-row { display: flex; gap: 8px; }
+    .btn-secondary {
+      flex: 1;
+      height: 40px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #FFF;
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-secondary:hover { background: var(--surface-warm); }
+    .btn-clear {
+      border: none;
+      background: transparent;
+      color: var(--ink-muted);
+      font-size: 12px;
+      cursor: pointer;
+      text-align: center;
+      padding: 4px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-80px);
+      background: #1F1B18;
+      color: #FFF;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 500;
+      z-index: 90;
+      box-shadow: var(--shadow-md);
+      transition: transform 0.25s ease;
+      pointer-events: none;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+
+  <header class="hero">
+    <div class="hero-inner">
+      <div>
+        <div class="hero-badge">PASTRY SHOWCASE CATALOG · 定制选品</div>
+        <h1>糕点烘焙展示柜 · 线上选品画册</h1>
+        <p>精选 34 款商超实景与工厂定制样机，支持尺寸、配色、灯带与发光 Logo 按需定制。点击图片可看高清大图，勾选意向款式后一键复制清单发微信报价。</p>
+      </div>
+      <div class="hero-stats">
+        <div class="stat-pill"><strong>34</strong><span>精选款式</span></div>
+        <div class="stat-pill"><strong>5 大类</strong><span>全场景覆盖</span></div>
+        <div class="stat-pill"><strong>可定制</strong><span>尺寸/Logo</span></div>
+      </div>
+    </div>
+  </header>
+
+  <div class="toolbar-wrap">
+    <div class="toolbar">
+      <div class="toolbar-top">
+        <div class="search-box">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.35-4.35"></path>
+          </svg>
+          <input id="searchInput" type="text" placeholder="搜索编号(如 GD-16)、配色、收银台、三层、原木..." />
+          <button id="clearSearch" class="clear-search" title="清空">×</button>
+        </div>
+        <button id="onlySelectedBtn" class="toggle-selected-btn">
+          <span>★</span><span>只看已选</span>
+        </button>
+        <button id="openCartBtn" class="open-cart-btn">
+          <span>选品清单</span>
+          <span id="cartCountTop" class="cart-badge">0</span>
+        </button>
+      </div>
+      <div id="categoryTabs" class="tabs"></div>
+    </div>
+  </div>
+
+  <div id="sharedBanner" class="shared-banner">
+    <div class="shared-banner-box">
+      <span id="sharedBannerText">已加载分享链接中的意向选品</span>
+      <button id="viewSharedCartBtn">查看已选清单</button>
+    </div>
+  </div>
+
+  <main class="main">
+    <div class="result-meta">
+      <span id="resultCount">共 34 款展示柜</span>
+      <span>提示：点击卡片右上角圆圈即可勾选意向</span>
+    </div>
+    <div id="productGrid" class="grid"></div>
+    <div id="emptyState" class="empty-state">
+      <p>没有找到符合条件的展示柜款式</p>
+      <button id="resetFilterBtn">查看全部款式</button>
+    </div>
+  </main>
+
+  <!-- Floating bottom cart bar -->
+  <div id="floatingBar" class="floating-bar">
+    <div class="floating-bar-info">已勾选 <strong id="cartCountBar">0</strong> 款意向展示柜</div>
+    <button id="floatingOpenBtn" class="floating-bar-btn">查看清单 / 一键复制</button>
+  </div>
+
+  <!-- Lightbox Modal -->
+  <div id="lightboxBackdrop" class="modal-backdrop">
+    <div class="lightbox" role="dialog" aria-modal="true">
+      <button id="lbClose" class="lb-close" title="关闭">×</button>
+      <div class="lb-media">
+        <button id="lbPrev" class="lb-nav lb-prev" title="上一款">‹</button>
+        <img id="lbImg" src="" alt="" />
+        <button id="lbNext" class="lb-nav lb-next" title="下一款">›</button>
+      </div>
+      <div class="lb-info">
+        <div class="lb-code-row">
+          <span id="lbCode" class="lb-code">GD-01</span>
+          <span id="lbCat" class="lb-cat">商超中岛柜</span>
+        </div>
+        <h2 id="lbTitle" class="lb-title"></h2>
+        <p id="lbDesc" class="lb-desc"></p>
+        <div id="lbSpecs" class="lb-specs"></div>
+        <div>
+          <label class="lb-note-label" for="lbNote">意向备注（尺寸 / 颜色 / 定制需求，选填）</label>
+          <textarea id="lbNote" class="lb-note-input" placeholder="例如：需要总长3米，改墨绿色带自家Logo"></textarea>
+        </div>
+        <div class="lb-cta">
+          <button id="lbSelectBtn" class="btn-lg accent">加入选品清单</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Selection Drawer -->
+  <div id="drawerBackdrop" class="drawer-backdrop">
+    <div class="drawer" role="dialog" aria-modal="true">
+      <div class="drawer-header">
+        <h2>我的意向选品单 (<span id="drawerCount">0</span>)</h2>
+        <button id="drawerClose" class="drawer-close" title="关闭">×</button>
+      </div>
+      <div class="drawer-body">
+        <div class="customer-box">
+          <input id="customerName" type="text" placeholder="门店名称 / 联系人（选填，复制清单时自动带上）" />
+          <input id="customerSize" type="text" placeholder="整体需求备注（如：预算、交期、门店总长等，选填）" />
+        </div>
+        <div id="cartList" class="cart-list"></div>
+      </div>
+      <div class="drawer-footer">
+        <button id="copyTextBtn" class="btn-lg accent">一键复制选品清单（发微信）</button>
+        <div class="btn-row">
+          <button id="copyLinkBtn" class="btn-secondary">复制当前已选链接</button>
+          <button id="clearCartBtn" class="btn-secondary">清空已选</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast">已复制到剪贴板</div>
+
+  <script>
+    const PRODUCTS = [
+      {
+        id: "GD-01", img: "images/gd-01.jpg", thumb: "thumbs/gd-01.jpg",
+        title: "清新绿白烘焙中岛组合柜",
+        category: "商超中岛柜",
+        scene: "门店实景",
+        color: "深咖 / 暖白 / 清新绿",
+        structure: "开放式双面中岛 + 底部氛围灯带",
+        fit: "连锁烘焙店、社区新鲜面包坊",
+        desc: "大面积开放式双面中岛布局，底部环绕暖白悬浮灯带，搭配透明防尘围边，视觉通透显新鲜。",
+        tags: ["中岛组合", "底部灯带", "门店实景"]
+      },
+      {
+        id: "GD-02", img: "images/gd-02.jpg", thumb: "thumbs/gd-02.jpg",
+        title: "清新绿靠墙长排翻盖面包柜",
+        category: "靠墙陈列货架",
+        scene: "门店实景",
+        color: "原木 / 枪灰 / 暖白",
+        structure: "靠墙多连体翻盖柜 + 顶部广告灯箱 + 底部储物",
+        fit: "烘焙专卖店、大型面包房靠墙区",
+        desc: "与 GD-01 同系列靠墙长排柜，上层原木斜坡陈列配透明防尘门，下层大容量封闭储物并带氛围灯带。",
+        tags: ["靠墙长排", "底部储物", "防尘翻盖"]
+      },
+      {
+        id: "GD-03", img: "images/gd-03.jpg", thumb: "thumbs/gd-03.jpg",
+        title: "极简灰白宽幅开放中岛展示台",
+        category: "商超中岛柜",
+        scene: "门店实景",
+        color: "高级灰 / 极简白",
+        structure: "宽幅平面开放中岛 + 上置悬挂射灯架",
+        fit: "精品烘焙集合店、高客流商超烘焙区",
+        desc: "现代极简灰白撞色，超宽展示台面适合多品类烘焙陈列，顶部自带细管灯架精准打光。",
+        tags: ["宽幅台面", "自带灯架", "极简风"]
+      },
+      {
+        id: "GD-04", img: "images/gd-04.jpg", thumb: "thumbs/gd-04.jpg",
+        title: "橙灰流线弧角L型中岛展柜",
+        category: "转角/异形定制",
+        scene: "门店实景",
+        color: "活力橙 / 拉丝灰",
+        structure: "圆弧端头 + 阶梯玻璃罩 + 异形连体",
+        fit: "商场主力烘焙店、现烤工坊",
+        desc: "醒目橙色腰线搭配金属灰底座，圆弧转角设计防磕碰且动线流畅，兼顾开放热卖区与玻璃防尘区。",
+        tags: ["圆弧转角", "橙灰撞色", "动线流畅"]
+      },
+      {
+        id: "GD-05", img: "images/gd-05.jpg", thumb: "thumbs/gd-05.jpg",
+        title: "暖黄原木长排透明翻盖面包柜",
+        category: "商超中岛柜",
+        scene: "商超实景",
+        color: "暖黄 / 哑光黑",
+        structure: "多节连体透明亚克力翻盖 + 托盘夹取端头",
+        fit: "精品超市烘焙区、会员店",
+        desc: "高辨识度暖黄底座配黑色踢脚，连续透明上翻盖防尘保鲜，侧端集成托盘与夹子挂架，实用性极强。",
+        tags: ["商超爆款", "透明翻盖", "带托盘架"]
+      },
+      {
+        id: "GD-06", img: "images/gd-06.jpg", thumb: "thumbs/gd-06.jpg",
+        title: "原木风四面通透双层中岛柜",
+        category: "商超中岛柜",
+        scene: "门店实景",
+        color: "自然原木色",
+        structure: "实木框架 + 双层四面玻璃防尘门",
+        fit: "日式/法式手作面包房、社区精品店",
+        desc: "温暖原木框架结构，四面高透玻璃陈列，双层大容量空间，底部留空轻盈不压抑。",
+        tags: ["原木风", "四面通透", "双层展示"]
+      },
+      {
+        id: "GD-07", img: "images/gd-07.jpg", thumb: "thumbs/gd-07.jpg",
+        title: "暖黄黑撞色弧形防尘翻盖柜",
+        category: "商超中岛柜",
+        scene: "商超实景",
+        color: "暖黄 / 炭黑",
+        structure: "弧形高透翻盖 + 双层斜坡托盘陈列",
+        fit: "现烤蛋挞/面包区、商超联营岛台",
+        desc: "圆润弧形防尘罩搭配暖光灯条，将现烤糕点色泽衬托得更有食欲，正面支持定制品牌字。",
+        tags: ["弧形翻盖", "暖光打灯", "现烤专区"]
+      },
+      {
+        id: "GD-08", img: "images/gd-08.jpg", thumb: "thumbs/gd-08.jpg",
+        title: "社区糕点店多岛台全店方案",
+        category: "靠墙陈列货架",
+        scene: "门店实景",
+        color: "墨绿 / 暖白",
+        structure: "中岛弧形柜 + 散称堆头 + 靠墙多格灯箱展架",
+        fit: "社区零食糕点店、传统饼屋升级",
+        desc: "展示中岛透明罩柜与靠墙货架的整店搭配效果，空间利用率高，适合品类丰富的散称糕点门店。",
+        tags: ["整店方案", "靠墙货架", "高利用率"]
+      },
+      {
+        id: "GD-09", img: "images/gd-09.jpg", thumb: "thumbs/gd-09.jpg",
+        title: "橙灰双面弧形玻璃罩中岛样机",
+        category: "商超中岛柜",
+        scene: "展会实拍",
+        color: "亮橙 / 金属灰",
+        structure: "双面弧形翻盖罩 + 底部暖光氛围灯",
+        fit: "连锁品牌快闪、商场中庭展销",
+        desc: "结构紧凑精致的双面中岛柜，顶部大弧度透明罩，橙色装饰边与底部悬浮灯带视觉吸睛。",
+        tags: ["双面弧罩", "底部氛围灯", "紧凑中岛"]
+      },
+      {
+        id: "GD-10", img: "images/gd-10.jpg", thumb: "thumbs/gd-10.jpg",
+        title: "原木格栅端头弧形中岛组合柜",
+        category: "商超中岛柜",
+        scene: "商超实景",
+        color: "原木色 / 象牙白",
+        structure: "圆弧木条端头台 + 玻璃弧形主柜",
+        fit: "中高端商超烘焙区、大型面包坊",
+        desc: "端头采用温润木格栅圆弧台面用于堆头陈列或包装产品，中段衔接弧形玻璃防尘柜，层次丰富。",
+        tags: ["木格栅端头", "圆弧防撞", "中岛组合"]
+      },
+      {
+        id: "GD-11", img: "images/gd-11.jpg", thumb: "thumbs/gd-11.jpg",
+        title: "现代灰银圆弧端头双面中岛柜",
+        category: "转角/异形定制",
+        scene: "工厂实拍",
+        color: "拉丝灰银 / 原木条",
+        structure: "大圆弧端头 + 双面透明玻璃柜 + 上下双灯带",
+        fit: "现代精品超市、旗舰烘焙店",
+        desc: "工厂样机实拍，金属拉丝灰银底座配圆弧木条端头，上下双层隐藏灯带营造高端悬浮质感。",
+        tags: ["圆弧端头", "悬浮灯带", "工厂实拍"]
+      },
+      {
+        id: "GD-12", img: "images/gd-12.jpg", thumb: "thumbs/gd-12.jpg",
+        title: "拉丝金属靠墙多层开放面包架",
+        category: "靠墙陈列货架",
+        scene: "商超实景",
+        color: "枪灰拉丝金属",
+        structure: "四层开放式斜坡货架 + 顶部灯箱 + 底部储物",
+        fit: "商超靠墙烘焙区、预包装面包陈列",
+        desc: "极简枪灰金属质感，每层内置暖光层板灯，适合陈列吐司、袋装糕点与礼盒，容量大且整洁。",
+        tags: ["靠墙多层", "层板暖光", "大容量"]
+      },
+      {
+        id: "GD-13", img: "images/gd-13.jpg", thumb: "thumbs/gd-13.jpg",
+        title: "银灰拉丝金属双面弧形中岛柜",
+        category: "商超中岛柜",
+        scene: "商超实景",
+        color: "不锈钢银灰",
+        structure: "双面弧形透明翻盖 + 拉丝金属底座 + 底部灯带",
+        fit: "大型卖场、超市自营烘焙区",
+        desc: "经典耐用的不锈钢拉丝银灰底座，抗刮易清洁，双面大弧形翻盖方便顾客两侧自助选购。",
+        tags: ["不锈钢拉丝", "双面选购", "易清洁"]
+      },
+      {
+        id: "GD-14", img: "images/gd-14.jpg", thumb: "thumbs/gd-14.jpg",
+        title: "工厂批产发光Logo中岛弧形柜",
+        category: "商超中岛柜",
+        scene: "工厂实拍",
+        color: "拉丝银 / 暖光灯带",
+        structure: "标准化中岛弧形柜 + 正面发光广告字位",
+        fit: "连锁商超批量采购、品牌定制",
+        desc: "工厂批量交付实拍，底座正面集成定制发光宣传语，底部暖黄环绕灯带，支持多台连排定制。",
+        tags: ["支持批产", "发光标语", "暖光灯带"]
+      },
+      {
+        id: "GD-15", img: "images/gd-15.jpg", thumb: "thumbs/gd-15.jpg",
+        title: "冷暖双色氛围灯中岛展柜系列",
+        category: "商超中岛柜",
+        scene: "工厂实拍",
+        color: "拉丝金属 / 定制光效",
+        structure: "多台模块化中岛柜（开放/带罩可选）",
+        fit: "大型烘焙中心、商超联营改造",
+        desc: "同系列模块化中岛柜，可根据品类自由选择带玻璃罩或全开放台面，支持冷暖双色灯带定制。",
+        tags: ["模块化", "冷暖灯效", "工厂实拍"]
+      },
+      {
+        id: "GD-16", img: "images/gd-16.jpg", thumb: "thumbs/gd-16.jpg",
+        title: "国潮红黑金直角玻璃收银一体柜",
+        category: "带收银一体柜",
+        scene: "工厂实拍",
+        color: "国潮红 / 拉丝灰 / 亮银",
+        structure: "双层直角透明玻璃柜 + 右侧发光Logo收银台",
+        fit: "新中式糕点铺、国潮点心局",
+        desc: "经典「糕禧堂」同款配色，右侧集成品牌发光Logo收银位，左侧双层超白玻璃陈列，醒目大气。",
+        tags: ["带收银台", "国潮红黑", "双层玻璃"]
+      },
+      {
+        id: "GD-17", img: "images/gd-17.jpg", thumb: "thumbs/gd-17.jpg",
+        title: "灰白极简大灯箱直角收银一体柜",
+        category: "带收银一体柜",
+        scene: "工厂实拍",
+        color: "枪灰 / 纯白发光面板",
+        structure: "左侧收银称重台 + 双层直角玻璃 + 大面积发光灯箱",
+        fit: "江南糕点、新中式伴手礼店",
+        desc: "整面白色发光亚克力灯箱，品牌印章与字标呈现极其清晰干净，高级感十足，适合商场专柜。",
+        tags: ["大面积灯箱", "左侧收银", "极简高级"]
+      },
+      {
+        id: "GD-18", img: "images/gd-18.jpg", thumb: "thumbs/gd-18.jpg",
+        title: "宝蓝银灰三层直角收银一体柜",
+        category: "带收银一体柜",
+        scene: "工厂实拍",
+        color: "深宝蓝 / 银灰金属",
+        structure: "左侧带挡板收银台 + 三层直角玻璃 + 蓝色发光字",
+        fit: "中式酥饼店、高端糕点专卖店",
+        desc: "经典「酥香世家」同款，三层大容量展示空间，深蓝发光底板配金属透气格栅装饰，商务稳重。",
+        tags: ["带收银台", "三层展示", "宝蓝灯箱"]
+      },
+      {
+        id: "GD-19", img: "images/gd-19.jpg", thumb: "thumbs/gd-19.jpg",
+        title: "翠绿活力双层直角发光展示柜",
+        category: "新中式直角柜",
+        scene: "工厂实拍",
+        color: "翠绿 / 金属灰",
+        structure: "双层直角透明玻璃 + 双层绿色发光腰线",
+        fit: "老字号蛋糕房、鲜烤糕点店",
+        desc: "清爽醒目的翠绿发光面板，双线氛围灯带勾勒轮廓，干净利落，适合街边高辨识度门店。",
+        tags: ["双层玻璃", "翠绿发光", "高辨识度"]
+      },
+      {
+        id: "GD-20", img: "images/gd-20.jpg", thumb: "thumbs/gd-20.jpg",
+        title: "宝蓝超长连体直角玻璃展示柜",
+        category: "新中式直角柜",
+        scene: "工厂实拍",
+        color: "亮宝蓝 / 金属银",
+        structure: "多节无缝超长直角玻璃柜 + 立体发光英文字",
+        fit: "大型中式糕点旗舰店、高客流步行街店",
+        desc: "大气通透的超长连体结构，宝蓝主色调搭配高亮白色立体发光字，夜间与室内均极具视觉冲击力。",
+        tags: ["超长连体", "立体发光字", "宝蓝配色"]
+      },
+      {
+        id: "GD-21", img: "images/gd-21.jpg", thumb: "thumbs/gd-21.jpg",
+        title: "红黑金国潮三层收银一体点心柜",
+        category: "带收银一体柜",
+        scene: "工厂实拍",
+        color: "中国红 / 哑光黑",
+        structure: "右侧独立发光收银台 + 三层直角玻璃 + 线性灯条",
+        fit: "国潮点心局、中式桃酥坊",
+        desc: "红黑撞色经典国潮风，右侧自带“收银台”发光字与高台挡板，左侧三层木纹层板暖光陈列。",
+        tags: ["国潮点心局", "右侧收银", "三层木纹层板"]
+      },
+      {
+        id: "GD-22", img: "images/gd-22.jpg", thumb: "thumbs/gd-22.jpg",
+        title: "墨绿拉丝银加长收银操作一体柜",
+        category: "带收银一体柜",
+        scene: "工厂实拍",
+        color: "复古墨绿 / 拉丝银",
+        structure: "左侧加长打包收银台 + 右侧双层直角玻璃柜",
+        fit: "现烤鸡蛋糕、南洋风味/古早糕点店",
+        desc: "主打加长打包与称重操作台面，适合爆品单品多、排队打包快的门店，墨绿腰线典雅耐看。",
+        tags: ["加长操作台", "墨绿拉丝", "高效打包"]
+      },
+      {
+        id: "GD-23", img: "images/gd-23.jpg", thumb: "thumbs/gd-23.jpg",
+        title: "翠绿L型圆弧转角三层玻璃展柜",
+        category: "转角/异形定制",
+        scene: "工厂实拍",
+        color: "鲜翠绿 / 暖白灯带",
+        structure: "90°一体热弯圆弧玻璃转角 + 三层陈列 + 侧置收银台",
+        fit: "拐角双面临街门面、商场边岛专柜",
+        desc: "高难度一体圆弧转角玻璃设计，无立柱遮挡视野，充分利用转角黄金展示面，自带收银位。",
+        tags: ["L型圆弧转角", "热弯玻璃", "转角门面首选"]
+      },
+      {
+        id: "GD-24", img: "images/gd-24.jpg", thumb: "thumbs/gd-24.jpg",
+        title: "荧光绿拉丝灰法式/新中式收银柜",
+        category: "带收银一体柜",
+        scene: "工厂实拍",
+        color: "荧光绿 / 拉丝深灰",
+        structure: "左侧收银台 + 双层直角玻璃 + 上下平行发光灯带",
+        fit: "法式糕点、年轻化新中式酥饼店",
+        desc: "深灰金属质感搭配年轻活力的亮绿发光腰线，上下双灯带层次分明，时尚现代感强。",
+        tags: ["法式新中式", "双平行灯带", "左侧收银"]
+      },
+      {
+        id: "GD-25", img: "images/gd-25.jpg", thumb: "thumbs/gd-25.jpg",
+        title: "柠檬黄绿三层超白玻璃展示柜",
+        category: "新中式直角柜",
+        scene: "工厂实拍",
+        color: "柠檬黄绿 / 亮银边",
+        structure: "三层超白玻璃层板 + 高亮烤漆发光正面",
+        fit: "年轻化烘焙坊、鲜烤糕点专营店",
+        desc: "明亮活泼的柠檬黄绿配色，三层全玻璃层板不挡光，让底层糕点也能清晰明亮呈现。",
+        tags: ["三层玻璃层板", "活力亮色", "通透采光"]
+      },
+      {
+        id: "GD-26", img: "images/gd-26.jpg", thumb: "thumbs/gd-26.jpg",
+        title: "香槟棕白金轻奢直角展示柜",
+        category: "新中式直角柜",
+        scene: "工厂实拍",
+        color: "香槟棕 / 象牙白",
+        structure: "双层直角玻璃 + 棕白撞色发光标牌 + 暖光底灯",
+        fit: "中高端鲜糕点店、茶歇点心铺",
+        desc: "温润典雅的香槟棕与白色撞色设计，自带高级烘焙调性，底部暖光灯带柔和精致。",
+        tags: ["轻奢棕白", "温润高级", "双层展示"]
+      },
+      {
+        id: "GD-27", img: "images/gd-27.jpg", thumb: "thumbs/gd-27.jpg",
+        title: "鲜绿白撞色超长新中式收银一体柜",
+        category: "带收银一体柜",
+        scene: "工厂实拍",
+        color: "鲜草绿 / 纯白",
+        structure: "多节双层直角玻璃 + 右侧独立绿色收银台",
+        fit: "社区新中式糕点店、连锁加盟标准店",
+        desc: "清新醒目的绿白经典配色，正面白色长条发光广告位清晰展示品牌标语，右侧配独立收银台。",
+        tags: ["连锁标准款", "绿白撞色", "右侧收银"]
+      },
+      {
+        id: "GD-28", img: "images/gd-28.jpg", thumb: "thumbs/gd-28.jpg",
+        title: "深绿三层满陈列超长直角玻璃柜",
+        category: "新中式直角柜",
+        scene: "工厂实拍",
+        color: "复古深绿 / 金属框架",
+        structure: "三层加深大容量直角玻璃 + 绿色底框发光字",
+        fit: "桃酥大王、大客流现烤糕点旗舰店",
+        desc: "三层满铺陈列结构，展示量极大，底部深绿面板配高亮白色发光字，坚固耐用。",
+        tags: ["三层大容量", "复古深绿", "桃酥专柜"]
+      },
+      {
+        id: "GD-29", img: "images/gd-29.jpg", thumb: "thumbs/gd-29.jpg",
+        title: "活力橙白超长多节连体展示柜",
+        category: "新中式直角柜",
+        scene: "工厂实拍",
+        color: "活力橙 / 纯白",
+        structure: "超长多节无缝连体 + 双层暖光层板 + 橙色发光腰带",
+        fit: "大型商业街门面、网红烘焙大店",
+        desc: "一字排开的超长视觉气场，活力橙色腰线极易在街边吸引路人进店，层板暖光均匀饱满。",
+        tags: ["超长一字排", "活力橙白", "吸睛门头"]
+      },
+      {
+        id: "GD-30", img: "images/gd-30.jpg", thumb: "thumbs/gd-30.jpg",
+        title: "深绿中置收银位超长三层全景柜",
+        category: "带收银一体柜",
+        scene: "工厂实拍",
+        color: "复古深绿 / 鲜绿点缀",
+        structure: "左右双翼三层展示柜 + 中置收银称重岛位",
+        fit: "大宽幅临街门店、多动线糕点大店",
+        desc: "将收银称重台巧妙置于超长展示柜中段，缩短店员取货称重动线，大幅提升高峰期出单效率。",
+        tags: ["中置收银", "双翼三层", "大店首选"]
+      },
+      {
+        id: "GD-31", img: "images/gd-31.jpg", thumb: "thumbs/gd-31.jpg",
+        title: "黑金轻奢L型直角转角中岛柜",
+        category: "转角/异形定制",
+        scene: "工厂实拍",
+        color: "曜石黑 / 暖金发光",
+        structure: "90°直角转角组合 + 三面通透玻璃 + 双线悬浮灯带",
+        fit: "商场中庭岛柜、精品中式糕点坊",
+        desc: "沉稳大气的黑金轻奢风格，L型/U型自由拼装，底部双道线性灯带质感拉满，适合高端商圈。",
+        tags: ["黑金轻奢", "L型直角转角", "商场岛柜"]
+      },
+      {
+        id: "GD-32", img: "images/gd-32.jpg", thumb: "thumbs/gd-32.jpg",
+        title: "复古橙波纹金属多节收银连体柜",
+        category: "带收银一体柜",
+        scene: "工厂实拍",
+        color: "复古砖橙 / 拉丝银波纹",
+        structure: "波纹金属底座 + 橙色发光腰线 + 左侧收银台",
+        fit: "老字号升级、复古国潮糕点店",
+        desc: "下半部采用立体长城板/波纹金属材质，搭配复古橙色腰线与底部暖光，细节工艺极具质感。",
+        tags: ["波纹金属底座", "复古橙", "高质感工艺"]
+      },
+      {
+        id: "GD-33", img: "images/gd-33.jpg", thumb: "thumbs/gd-33.jpg",
+        title: "酒红深灰多层灯带轻奢三层展柜",
+        category: "新中式直角柜",
+        scene: "工厂实拍",
+        color: "复古酒红 / 深枪灰",
+        structure: "三层木纹层板 + 酒红腰线 + 底座三道阶梯灯带",
+        fit: "精品烘焙馆、高端中式点心铺",
+        desc: "底座创新采用三道平行线性灯带设计，搭配酒红腰线与深灰拉丝面板，氛围感与档次感出众。",
+        tags: ["三道线性灯带", "酒红深灰", "轻奢质感"]
+      },
+      {
+        id: "GD-34", img: "images/gd-34.jpg", thumb: "thumbs/gd-34.jpg",
+        title: "草绿灰银紧凑型收银一体展示柜",
+        category: "带收银一体柜",
+        scene: "工厂实拍",
+        color: "清新草绿 / 金属灰银",
+        structure: "右侧草绿高台收银位 + 左侧双层直角玻璃柜 + 暖光底灯",
+        fit: "小面积精品店、档口店、轻投入创业店",
+        desc: "占地紧凑、功能齐全的一体化方案，收银与展示一步到位，草绿与灰银撞色干净清爽。",
+        tags: ["小店首选", "收银一体", "紧凑实用"]
+      }
+    ];
+
+    const CATEGORIES = ["全部款式", "商超中岛柜", "新中式直角柜", "带收银一体柜", "转角/异形定制", "靠墙陈列货架"];
+    const STORAGE_KEY = "pastry_showcase_selection_v1";
+
+    let state = {
+      category: "全部款式",
+      search: "",
+      onlySelected: false,
+      selected: {}, // { "GD-01": { note: "" } }
+      customerName: "",
+      customerSize: "",
+      lightboxId: null
+    };
+
+    // Load from localStorage
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed.selected) state.selected = parsed.selected;
+          if (parsed.customerName) state.customerName = parsed.customerName;
+          if (parsed.customerSize) state.customerSize = parsed.customerSize;
+        }
+      } catch (e) {}
+
+      // Check URL hash or query param ?selected=GD-01,GD-02
+      const hashMatch = window.location.hash.match(/selected=([^&]+)/);
+      const queryMatch = new URLSearchParams(window.location.search).get("selected");
+      const rawIds = hashMatch ? decodeURIComponent(hashMatch[1]) : queryMatch;
+      if (rawIds) {
+        const ids = rawIds.split(",").map(s => s.trim().toUpperCase()).filter(id => PRODUCTS.some(p => p.id === id));
+        if (ids.length > 0) {
+          ids.forEach(id => {
+            if (!state.selected[id]) state.selected[id] = { note: "" };
+          });
+          document.getElementById("sharedBannerText").textContent = `已加载分享链接中的 ${ids.length} 款意向展示柜（${ids.join("、")}）`;
+          document.getElementById("sharedBanner").classList.add("visible");
+          saveState();
+        }
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          selected: state.selected,
+          customerName: state.customerName,
+          customerSize: state.customerSize
+        }));
+      } catch (e) {}
+    }
+
+    function getFilteredProducts() {
+      const q = state.search.trim().toLowerCase();
+      return PRODUCTS.filter(p => {
+        if (state.category !== "全部款式" && p.category !== state.category) return false;
+        if (state.onlySelected && !state.selected[p.id]) return false;
+        if (q) {
+          const hay = `${p.id} ${p.title} ${p.category} ${p.scene} ${p.color} ${p.structure} ${p.fit} ${p.desc} ${p.tags.join(" ")}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderTabs() {
+      const wrap = document.getElementById("categoryTabs");
+      wrap.innerHTML = CATEGORIES.map(cat => {
+        const count = cat === "全部款式" ? PRODUCTS.length : PRODUCTS.filter(p => p.category === cat).length;
+        const active = state.category === cat ? "active" : "";
+        return `<button class="tab-btn ${active}" data-cat="${cat}">${cat}<span class="cnt">${count}</span></button>`;
+      }).join("");
+
+      wrap.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.category = btn.dataset.cat;
+          renderTabs();
+          renderGrid();
+        });
+      });
+    }
+
+    function renderGrid() {
+      const list = getFilteredProducts();
+      const grid = document.getElementById("productGrid");
+      const empty = document.getElementById("emptyState");
+      document.getElementById("resultCount").textContent = `当前显示 ${list.length} / ${PRODUCTS.length} 款展示柜`;
+
+      if (list.length === 0) {
+        grid.innerHTML = "";
+        empty.classList.add("visible");
+        return;
+      }
+      empty.classList.remove("visible");
+
+      grid.innerHTML = list.map(p => {
+        const isSel = !!state.selected[p.id];
+        return `
+          <article class="card ${isSel ? "selected" : ""}" data-id="${p.id}">
+            <div class="card-media" data-action="open" data-id="${p.id}">
+              <img src="${p.thumb}" alt="${p.title}" loading="lazy" />
+              <span class="code-badge">${p.id}</span>
+              <span class="scene-pill">${p.scene}</span>
+              <button class="select-fab" data-action="toggle" data-id="${p.id}" title="${isSel ? "取消勾选" : "勾选意向"}">
+                ${isSel
+                  ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>'
+                  : '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>'
+                }
+              </button>
+            </div>
+            <div class="card-body">
+              <div class="card-title" data-action="open" data-id="${p.id}">${p.title}</div>
+              <div class="card-desc">${p.desc}</div>
+              <div class="card-tags">
+                ${p.tags.map(t => `<span class="tag">${t}</span>`).join("")}
+              </div>
+              <div class="card-actions">
+                <button class="btn-card" data-action="open" data-id="${p.id}">看大图</button>
+                <button class="btn-card primary" data-action="toggle" data-id="${p.id}">${isSel ? "✓ 已选" : "+ 选这款"}</button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function updateCartBadges() {
+      const count = Object.keys(state.selected).length;
+      document.getElementById("cartCountTop").textContent = count;
+      document.getElementById("cartCountBar").textContent = count;
+      document.getElementById("drawerCount").textContent = count;
+      const bar = document.getElementById("floatingBar");
+      if (count > 0) bar.classList.add("visible");
+      else bar.classList.remove("visible");
+    }
+
+    function toggleSelect(id, silent = false) {
+      if (state.selected[id]) {
+        delete state.selected[id];
+        if (!silent) showToast(`已移出 ${id}`);
+      } else {
+        state.selected[id] = { note: "" };
+        if (!silent) showToast(`已加入选品单：${id}`);
+      }
+      saveState();
+      updateCartBadges();
+      renderGrid();
+      if (state.lightboxId === id) updateLightboxSelectBtn();
+      if (document.getElementById("drawerBackdrop").classList.contains("open")) renderDrawer();
+    }
+
+    // Lightbox
+    function openLightbox(id) {
+      const p = PRODUCTS.find(x => x.id === id);
+      if (!p) return;
+      state.lightboxId = id;
+      document.getElementById("lbImg").src = p.img;
+      document.getElementById("lbImg").alt = p.title;
+      document.getElementById("lbCode").textContent = p.id;
+      document.getElementById("lbCat").textContent = `${p.category} · ${p.scene}`;
+      document.getElementById("lbTitle").textContent = p.title;
+      document.getElementById("lbDesc").textContent = p.desc;
+      document.getElementById("lbSpecs").innerHTML = `
+        <div><span>参考配色</span><span>${p.color}</span></div>
+        <div><span>结构特点</span><span>${p.structure}</span></div>
+        <div><span>适用场景</span><span>${p.fit}</span></div>
+        <div><span>定制说明</span><span>尺寸 / 颜色 / 发光Logo 均可定制</span></div>
+      `;
+      document.getElementById("lbNote").value = state.selected[id]?.note || "";
+      updateLightboxSelectBtn();
+      document.getElementById("lightboxBackdrop").classList.add("open");
+      document.body.style.overflow = "hidden";
+    }
+
+    function updateLightboxSelectBtn() {
+      const btn = document.getElementById("lbSelectBtn");
+      const isSel = !!state.selected[state.lightboxId];
+      btn.textContent = isSel ? "✓ 已在选品清单（点击移出）" : "+ 加入意向选品清单";
+      btn.className = isSel ? "btn-lg selected-state" : "btn-lg accent";
+    }
+
+    function closeLightbox() {
+      document.getElementById("lightboxBackdrop").classList.remove("open");
+      document.body.style.overflow = "";
+      state.lightboxId = null;
+    }
+
+    function stepLightbox(dir) {
+      const list = getFilteredProducts();
+      const idx = list.findIndex(p => p.id === state.lightboxId);
+      if (idx === -1 || list.length === 0) return;
+      const nextIdx = (idx + dir + list.length) % list.length;
+      openLightbox(list[nextIdx].id);
+    }
+
+    // Drawer
+    function openDrawer() {
+      document.getElementById("customerName").value = state.customerName;
+      document.getElementById("customerSize").value = state.customerSize;
+      renderDrawer();
+      document.getElementById("drawerBackdrop").classList.add("open");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeDrawer() {
+      document.getElementById("drawerBackdrop").classList.remove("open");
+      document.body.style.overflow = "";
+    }
+
+    function renderDrawer() {
+      const listEl = document.getElementById("cartList");
+      const ids = Object.keys(state.selected);
+      if (ids.length === 0) {
+        listEl.innerHTML = `<div style="text-align:center;padding:36px 10px;color:#9A9086;font-size:13px;">还没有勾选展示柜款式<br/>返回画册点击「+ 选这款」即可加入清单</div>`;
+        return;
+      }
+      listEl.innerHTML = ids.map(id => {
+        const p = PRODUCTS.find(x => x.id === id);
+        if (!p) return "";
+        const note = (state.selected[id]?.note || "").replace(/"/g, "&quot;");
+        return `
+          <div class="cart-item">
+            <img src="${p.thumb}" alt="${p.title}" data-open-lb="${p.id}" />
+            <div class="cart-item-body">
+              <div class="cart-item-top">
+                <div class="cart-item-title">${p.id} · ${p.title}</div>
+                <button class="cart-remove" data-remove="${p.id}">移除</button>
+              </div>
+              <input class="cart-item-note" data-note-id="${p.id}" value="${note}" placeholder="备注尺寸/配色需求（选填）" />
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      listEl.querySelectorAll("[data-remove]").forEach(btn => {
+        btn.addEventListener("click", () => toggleSelect(btn.dataset.remove));
+      });
+      listEl.querySelectorAll("[data-open-lb]").forEach(img => {
+        img.addEventListener("click", () => {
+          closeDrawer();
+          openLightbox(img.dataset.openLb);
+        });
+      });
+      listEl.querySelectorAll("[data-note-id]").forEach(inp => {
+        inp.addEventListener("input", () => {
+          const id = inp.dataset.noteId;
+          if (state.selected[id]) {
+            state.selected[id].note = inp.value;
+            saveState();
+          }
+        });
+      });
+    }
+
+    function buildClipboardText() {
+      const ids = Object.keys(state.selected);
+      if (ids.length === 0) return "";
+      const lines = ["【糕点展示柜 · 意向选品清单】"];
+      if (state.customerName.trim()) lines.push(`门店/联系人：${state.customerName.trim()}`);
+      if (state.customerSize.trim()) lines.push(`整体需求：${state.customerSize.trim()}`);
+      lines.push(`共选定 ${ids.length} 款：`);
+      ids.forEach((id, i) => {
+        const p = PRODUCTS.find(x => x.id === id);
+        if (!p) return;
+        const note = state.selected[id]?.note?.trim();
+        lines.push(`${i + 1}. [${p.id}] ${p.title}（${p.category}）${note ? " — 备注：" + note : ""}`);
+      });
+      return lines.join("\n");
+    }
+
+    async function copyToClipboard(text, successMsg) {
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+        } else {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+        }
+        showToast(successMsg);
+      } catch (e) {
+        prompt("请长按/手动复制以下内容：", text);
+      }
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 2200);
+    }
+
+    // Event bindings
+    document.getElementById("productGrid").addEventListener("click", (e) => {
+      const target = e.target.closest("[data-action]");
+      if (!target) return;
+      const action = target.dataset.action;
+      const id = target.dataset.id;
+      if (action === "toggle") {
+        e.stopPropagation();
+        toggleSelect(id);
+      } else if (action === "open") {
+        openLightbox(id);
+      }
+    });
+
+    const searchInput = document.getElementById("searchInput");
+    const clearSearch = document.getElementById("clearSearch");
+    searchInput.addEventListener("input", () => {
+      state.search = searchInput.value;
+      clearSearch.classList.toggle("visible", !!state.search);
+      renderGrid();
+    });
+    clearSearch.addEventListener("click", () => {
+      state.search = "";
+      searchInput.value = "";
+      clearSearch.classList.remove("visible");
+      renderGrid();
+    });
+
+    document.getElementById("onlySelectedBtn").addEventListener("click", (e) => {
+      state.onlySelected = !state.onlySelected;
+      e.currentTarget.classList.toggle("active", state.onlySelected);
+      renderGrid();
+    });
+
+    document.getElementById("resetFilterBtn").addEventListener("click", () => {
+      state.category = "全部款式";
+      state.search = "";
+      state.onlySelected = false;
+      searchInput.value = "";
+      clearSearch.classList.remove("visible");
+      document.getElementById("onlySelectedBtn").classList.remove("active");
+      renderTabs();
+      renderGrid();
+    });
+
+    document.getElementById("openCartBtn").addEventListener("click", openDrawer);
+    document.getElementById("floatingOpenBtn").addEventListener("click", openDrawer);
+    document.getElementById("viewSharedCartBtn").addEventListener("click", openDrawer);
+    document.getElementById("drawerClose").addEventListener("click", closeDrawer);
+    document.getElementById("drawerBackdrop").addEventListener("click", (e) => {
+      if (e.target === e.currentTarget) closeDrawer();
+    });
+
+    document.getElementById("lbClose").addEventListener("click", closeLightbox);
+    document.getElementById("lbPrev").addEventListener("click", () => stepLightbox(-1));
+    document.getElementById("lbNext").addEventListener("click", () => stepLightbox(1));
+    document.getElementById("lightboxBackdrop").addEventListener("click", (e) => {
+      if (e.target === e.currentTarget) closeLightbox();
+    });
+    document.getElementById("lbSelectBtn").addEventListener("click", () => {
+      if (!state.lightboxId) return;
+      const note = document.getElementById("lbNote").value;
+      if (state.selected[state.lightboxId]) {
+        toggleSelect(state.lightboxId);
+      } else {
+        state.selected[state.lightboxId] = { note };
+        saveState();
+        updateCartBadges();
+        renderGrid();
+        updateLightboxSelectBtn();
+        showToast(`已加入选品单：${state.lightboxId}`);
+      }
+    });
+    document.getElementById("lbNote").addEventListener("input", (e) => {
+      if (state.lightboxId && state.selected[state.lightboxId]) {
+        state.selected[state.lightboxId].note = e.target.value;
+        saveState();
+      }
+    });
+
+    document.getElementById("customerName").addEventListener("input", (e) => {
+      state.customerName = e.target.value;
+      saveState();
+    });
+    document.getElementById("customerSize").addEventListener("input", (e) => {
+      state.customerSize = e.target.value;
+      saveState();
+    });
+
+    document.getElementById("copyTextBtn").addEventListener("click", () => {
+      const text = buildClipboardText();
+      if (!text) return showToast("请先勾选至少 1 款展示柜");
+      copyToClipboard(text, "选品清单已复制，可直接粘贴到微信！");
+    });
+
+    document.getElementById("copyLinkBtn").addEventListener("click", () => {
+      const ids = Object.keys(state.selected);
+      if (ids.length === 0) return showToast("请先勾选至少 1 款展示柜");
+      const base = window.location.href.split("#")[0];
+      const shareUrl = `${base}#selected=${ids.join(",")}`;
+      copyToClipboard(shareUrl, "已复制带选品状态的分享链接！");
+    });
+
+    document.getElementById("clearCartBtn").addEventListener("click", () => {
+      if (Object.keys(state.selected).length === 0) return;
+      if (!confirm("确定清空所有已勾选的展示柜吗？")) return;
+      state.selected = {};
+      saveState();
+      updateCartBadges();
+      renderGrid();
+      renderDrawer();
+      showToast("已清空选品清单");
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (!state.lightboxId) return;
+      if (e.key === "Escape") closeLightbox();
+      if (e.key === "ArrowLeft") stepLightbox(-1);
+      if (e.key === "ArrowRight") stepLightbox(1);
+    });
+
+    // Init
+    loadState();
+    renderTabs();
+    renderGrid();
+    updateCartBadges();
+  </script>
+</body>
+</html>
